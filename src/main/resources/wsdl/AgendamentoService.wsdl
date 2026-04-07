@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+                  xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/"
+                  xmlns:tns="http://service.agendamento.prodam.sp.gov.br"
+                  xmlns:xsd="http://domain.smssp.fundacao.br/xsd"
+                  xmlns:ax25="http://domain.agendamento.prodam.sp.gov.br/xsd"
+                  xmlns:auth="http://auth.smssp.atech.br"
+                  xmlns:xs="http://www.w3.org/2001/XMLSchema"
+                  targetNamespace="http://service.agendamento.prodam.sp.gov.br"
+                  name="AgendamentoService">
+
+    <wsdl:types>
+        <xs:schema targetNamespace="http://domain.smssp.fundacao.br/xsd">
+            <xs:complexType name="DadosAgendamento">
+                <xs:sequence>
+                    <xs:element name="cmesExecutante" type="xs:string" minOccurs="0"/>
+                    <xs:element name="cnsProfissional" type="xs:string" minOccurs="0"/>
+                    <xs:element name="dataVagaInicial" type="xs:string" minOccurs="0"/>
+                    <xs:element name="dataVagaFinal" type="xs:string" minOccurs="0"/>
+                    <xs:element name="dataAlteracaoInicial" type="xs:string" minOccurs="0"/>
+                    <xs:element name="dataAlteracaoFinal" type="xs:string" minOccurs="0"/>
+                </xs:sequence>
+            </xs:complexType>
+        </xs:schema>
+
+        <xs:schema targetNamespace="http://domain.agendamento.prodam.sp.gov.br/xsd">
+            <xs:complexType name="Vaga">
+                <xs:sequence>
+                    <xs:element name="cnsPaciente" type="xs:string" minOccurs="0"/>
+                    <xs:element name="codAgendamento" type="xs:string" minOccurs="0"/>
+                    <xs:element name="codEspecialidade" type="xs:string" minOccurs="0"/>
+                    <xs:element name="codMotivoCancelamento" type="xs:string" minOccurs="0"/>
+                    <xs:element name="codProcedimento" type="xs:string" minOccurs="0"/>
+                    <xs:element name="dataHoraCancelamento" type="xs:string" minOccurs="0"/>
+                    <xs:element name="dataHoraVaga" type="xs:string" minOccurs="0"/>
+                    <xs:element name="dataUltimaAlteracao" type="xs:string" minOccurs="0"/>
+                    <xs:element name="descricaoProcedimento" type="xs:string" minOccurs="0"/>
+                    <xs:element name="especialidade" type="xs:string" minOccurs="0"/>
+                    <xs:element name="flagOcupada" type="xs:string" minOccurs="0"/>
+                    <xs:element name="tipoAgenda" type="xs:string" minOccurs="0"/>
+                    <xs:element name="tipoConsulta" type="xs:string" minOccurs="0"/>
+                </xs:sequence>
+            </xs:complexType>
+
+            <xs:complexType name="Vagas">
+                <xs:sequence>
+                    <xs:element name="vaga" type="ax25:Vaga" minOccurs="0" maxOccurs="unbounded"/>
+                </xs:sequence>
+            </xs:complexType>
+
+            <xs:complexType name="RetornoAgendamento">
+                <xs:sequence>
+                    <xs:element name="data" type="xs:string" minOccurs="0"/>
+                    <xs:element name="descricao" type="xs:string" minOccurs="0"/>
+                    <xs:element name="status" type="xs:string" minOccurs="0"/>
+                    <xs:element name="totalVagas" type="xs:int" minOccurs="0"/>
+                    <xs:element name="vagas" type="ax25:Vagas" minOccurs="0"/>
+                </xs:sequence>
+            </xs:complexType>
+        </xs:schema>
+
+        <xs:schema targetNamespace="http://auth.smssp.atech.br">
+            <xs:element name="login" type="xs:string"/>
+            <xs:element name="password" type="xs:string"/>
+            <xs:element name="sistema" type="xs:string"/>
+        </xs:schema>
+
+        <xs:schema targetNamespace="http://service.agendamento.prodam.sp.gov.br">
+            <xs:import namespace="http://domain.smssp.fundacao.br/xsd"/>
+            <xs:import namespace="http://domain.agendamento.prodam.sp.gov.br/xsd"/>
+
+            <xs:element name="pesquisarAgendamento">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="dadosAgendamento" type="xsd:DadosAgendamento" minOccurs="0"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+
+            <xs:element name="pesquisarAgendamentoResponse">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="return" type="ax25:RetornoAgendamento" minOccurs="0"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+        </xs:schema>
+    </wsdl:types>
+
+    <wsdl:message name="pesquisarAgendamentoRequest">
+        <wsdl:part name="parameters" element="tns:pesquisarAgendamento"/>
+    </wsdl:message>
+    <wsdl:message name="pesquisarAgendamentoResponse">
+        <wsdl:part name="parameters" element="tns:pesquisarAgendamentoResponse"/>
+    </wsdl:message>
+    <wsdl:message name="authHeader">
+        <wsdl:part name="login" element="auth:login"/>
+        <wsdl:part name="password" element="auth:password"/>
+        <wsdl:part name="sistema" element="auth:sistema"/>
+    </wsdl:message>
+
+    <wsdl:portType name="AgendamentoServicePortType">
+        <wsdl:operation name="pesquisarAgendamento">
+            <wsdl:input message="tns:pesquisarAgendamentoRequest"/>
+            <wsdl:output message="tns:pesquisarAgendamentoResponse"/>
+        </wsdl:operation>
+    </wsdl:portType>
+
+    <wsdl:binding name="AgendamentoServiceSoap12Binding" type="tns:AgendamentoServicePortType">
+        <soap12:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        <wsdl:operation name="pesquisarAgendamento">
+            <soap12:operation soapAction="urn:pesquisarAgendamento" style="document"/>
+            <wsdl:input>
+                <soap12:body use="literal"/>
+                <soap12:header message="tns:authHeader" part="login" use="literal"/>
+                <soap12:header message="tns:authHeader" part="password" use="literal"/>
+                <soap12:header message="tns:authHeader" part="sistema" use="literal"/>
+            </wsdl:input>
+            <wsdl:output>
+                <soap12:body use="literal"/>
+            </wsdl:output>
+        </wsdl:operation>
+    </wsdl:binding>
+
+    <wsdl:service name="AgendamentoService">
+        <wsdl:port name="AgendamentoServiceSoap12Port" binding="tns:AgendamentoServiceSoap12Binding">
+            <soap12:address location="http://hws.siga.saude.prefeitura.sp.gov.br:8080/smsservices/services/AgendamentoService"/>
+        </wsdl:port>
+    </wsdl:service>
+
+</wsdl:definitions>
